@@ -1,0 +1,249 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Filter, Search } from 'lucide-react';
+
+// Extended product data with more mythology themes
+const allProducts = [
+  // Original products
+  {
+    id: 1,
+    name: "Emberborn Phoenix",
+    meaning: "Rebirth from the ashes",
+    price: 65,
+    image: "/phenix.png",
+    mythology: "Greek",
+    sizes: ["S", "M", "L", "XL", "XXL"]
+  },
+  {
+    id: 2,
+    name: "Celestial Dragon",
+    meaning: "Ancient power and wisdom",
+    price: 65,
+    image: "/dragon.png",
+    mythology: "Chinese",
+    sizes: ["S", "M", "L", "XL", "XXL"]
+  },
+  {
+    id: 3,
+    name: "Solaris Icarus",
+    meaning: "Ambition and hubris",
+    price: 65,
+    image: "",
+    mythology: "Greek",
+    sizes: ["S", "M", "L", "XL", "XXL"]
+  },
+  // Additional products
+  {
+    id: 4,
+    name: "Thunderbird",
+    meaning: "Power and protection",
+    price: 65,
+    image: "/placeholder-hoodie.png",
+    mythology: "Native American",
+    sizes: ["S", "M", "L", "XL"]
+  },
+  {
+    id: 5,
+    name: "Fenrir's Howl",
+    meaning: "Untamed strength",
+    price: 65,
+    image: "/placeholder-hoodie.png",
+    mythology: "Norse",
+    sizes: ["M", "L", "XL", "XXL"]
+  },
+  {
+    id: 6,
+    name: "Anubis Shroud",
+    meaning: "Guide to the afterlife",
+    price: 65,
+    image: "/placeholder-hoodie.png",
+    mythology: "Egyptian",
+    sizes: ["S", "M", "L", "XL"]
+  },
+  // Add more products as needed up to 18
+  ...Array.from({ length: 12 }, (_, i) => ({
+    id: i + 7,
+    name: `Mythic Hoodie ${i + 1}`,
+    meaning: "Legendary design",
+    price: 65,
+    image: "/placeholder-hoodie.png",
+    mythology: ["Greek", "Norse", "Egyptian", "Japanese", "Celtic"][i % 5],
+    sizes: ["S", "M", "L"][i % 3]
+  }))
+];
+
+const mythologies = Array.from(new Set(allProducts.map(p => p.mythology)));
+
+const sizes = ["S", "M", "L", "XL", "XXL"];
+
+export default function StorePage() {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedMythologies, setSelectedMythologies] = useState<string[]>([]);
+  const [selectedSizes, setSelectedSizes] = useState<string[]>([]);
+  const [showFilters, setShowFilters] = useState(false);
+
+  const filteredProducts = allProducts.filter(product => {
+    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         product.meaning.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesMythology = selectedMythologies.length === 0 || 
+                           selectedMythologies.includes(product.mythology as string);
+    
+    const matchesSize = selectedSizes.length === 0 || 
+                       (Array.isArray(product.sizes) ? product.sizes : [product.sizes]).some(
+                         (size: string) => selectedSizes.includes(size)
+                       );
+    
+    return matchesSearch && matchesMythology && matchesSize;
+  });
+
+  const toggleMythology = (mythology: string) => {
+    setSelectedMythologies(prev => 
+      prev.includes(mythology) 
+        ? prev.filter(m => m !== mythology)
+        : [...prev, mythology]
+    );
+  };
+
+  const toggleSize = (size: string) => {
+    setSelectedSizes(prev => 
+      prev.includes(size) 
+        ? prev.filter(s => s !== size)
+        : [...prev, size]
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-900 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl font-bold text-white mb-4">Mythology Collection</h1>
+          <p className="text-slate-400 max-w-2xl mx-auto">Discover legendary designs inspired by myths from around the world</p>
+        </div>
+
+        {/* Search and Filter Bar */}
+        <div className="mb-8">
+          <div className="flex flex-col md:flex-row gap-4 mb-4">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-400" />
+              <Input
+                type="text"
+                placeholder="Search by name or meaning..."
+                className="pl-10 bg-slate-800 border-slate-700 text-white"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <Button 
+              variant="outline" 
+              className="bg-slate-800 text-white border-slate-700 hover:bg-slate-700 flex items-center gap-2"
+              onClick={() => setShowFilters(!showFilters)}
+            >
+              <Filter className="h-4 w-4" />
+              Filters
+            </Button>
+          </div>
+
+          {/* Filters */}
+          {showFilters && (
+            <div className="bg-slate-800 p-4 rounded-lg mb-6">
+              <div className="mb-4">
+                <h3 className="text-white font-medium mb-2">Mythology</h3>
+                <div className="flex flex-wrap gap-2">
+                  {mythologies.map((myth) => (
+                    <Button
+                      key={myth}
+                      variant={selectedMythologies.includes(myth) ? "default" : "outline"}
+                      size="sm"
+                      className={`${
+                        selectedMythologies.includes(myth)
+                          ? 'bg-amber-600 hover:bg-amber-700'
+                          : 'bg-slate-700 hover:bg-slate-600 text-white'
+                      }`}
+                      onClick={() => toggleMythology(myth)}
+                    >
+                      {myth}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <h3 className="text-white font-medium mb-2">Sizes</h3>
+                <div className="flex flex-wrap gap-2">
+                  {sizes.map((size) => (
+                    <Button
+                      key={size}
+                      variant={selectedSizes.includes(size) ? "default" : "outline"}
+                      size="sm"
+                      className={`${
+                        selectedSizes.includes(size)
+                          ? 'bg-amber-600 hover:bg-amber-700'
+                          : 'bg-slate-700 hover:bg-slate-600 text-white'
+                      }`}
+                      onClick={() => toggleSize(size)}
+                    >
+                      {size}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Results count */}
+        <div className="mb-6">
+          <p className="text-slate-400">
+            Showing {filteredProducts.length} {filteredProducts.length === 1 ? 'item' : 'items'}
+          </p>
+        </div>
+
+        {/* Product Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {filteredProducts.map((product) => (
+            <Card key={product.id} className="bg-slate-800 border-slate-700 overflow-hidden hover:shadow-lg hover:shadow-amber-900/20 transition-shadow">
+              <div className="aspect-square bg-slate-900 flex items-center justify-center p-4">
+                {product.image ? (
+                  <img 
+                    src={product.image} 
+                    alt={product.name}
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <div className="text-slate-400 text-center p-4">
+                    <div className="text-4xl mb-2">Ω</div>
+                    <p className="text-sm">Coming Soon</p>
+                  </div>
+                )}
+              </div>
+              <CardContent className="p-4">
+                <div className="flex justify-between items-start">
+                  <h3 className="text-lg font-semibold text-white">{product.name}</h3>
+                  <span className="text-amber-400 font-bold">${product.price}</span>
+                </div>
+                <p className="text-slate-400 text-sm mt-1">{product.meaning}</p>
+                <div className="mt-3 flex flex-wrap gap-1">
+                  <Badge variant="outline" className="bg-slate-700 text-slate-300 border-slate-600">
+                    {product.mythology}
+                  </Badge>
+                  <Badge variant="outline" className="bg-slate-700 text-slate-300 border-slate-600">
+                    {Array.isArray(product.sizes) ? product.sizes.join(', ') : product.sizes}
+                  </Badge>
+                </div>
+                <Button className="w-full mt-4 bg-amber-600 hover:bg-amber-700">
+                  Add to Cart
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
